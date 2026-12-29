@@ -1,0 +1,32 @@
+{% extends "dashboard_base.html" %}
+{% block title %}{{ assessment.title }} | CareerConnect{% endblock %}
+{% block dashboard_content %}
+<div class="cc-card p-4">
+  <div class="d-flex justify-content-between align-items-center pb-3 mb-4 border-bottom">
+    <div>
+      <h3 class="fw-bold mb-0">{{ assessment.title }}</h3>
+      <small class="text-muted">Pass score: {{ assessment.passing_percentage }}%</small>
+    </div>
+    <div class="badge bg-light text-dark border fs-6 px-3 py-2">
+      <i class="bi bi-stopwatch me-1"></i>
+      <span id="assessmentTimer" data-minutes="{{ assessment.duration_minutes }}">{{ assessment.duration_minutes }}:00</span>
+    </div>
+  </div>
+
+  <form method="post" id="assessmentForm">
+    {% csrf_token %}
+    {% for q in questions %}
+      <div class="border rounded-3 p-3 mb-3">
+        <div class="fw-bold mb-2">Q{{ forloop.counter }}. {{ q.prompt }}</div>
+        <div class="d-grid gap-2">
+          <label class="form-check"><input class="form-check-input" type="radio" name="question_{{ q.id }}" value="A" required /> <span class="form-check-label">A. {{ q.option_a }}</span></label>
+          <label class="form-check"><input class="form-check-input" type="radio" name="question_{{ q.id }}" value="B" /> <span class="form-check-label">B. {{ q.option_b }}</span></label>
+          <label class="form-check"><input class="form-check-input" type="radio" name="question_{{ q.id }}" value="C" /> <span class="form-check-label">C. {{ q.option_c }}</span></label>
+          <label class="form-check"><input class="form-check-input" type="radio" name="question_{{ q.id }}" value="D" /> <span class="form-check-label">D. {{ q.option_d }}</span></label>
+        </div>
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary px-4">Submit Assessment</button>
+  </form>
+</div>
+{% endblock %}

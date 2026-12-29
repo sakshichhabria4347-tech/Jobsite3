@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}FAQ | CareerConnect{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:860px;">
+  <h1 class="fw-bold mb-2">Frequently Asked Questions</h1>
+  <p class="text-muted mb-4">Quick answers for job seekers and hiring teams</p>
+  <div class="accordion" id="faqAccordion">
+    <div class="accordion-item">
+      <h2 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#q1">How do I apply for jobs on CareerConnect?</button></h2>
+      <div id="q1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion"><div class="accordion-body">Register as a candidate, upload your resume or create one using our Resume Builder, and click Apply on any open job before its deadline.</div></div>
+    </div>
+    <div class="accordion-item">
+      <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q2">How are employers and job postings verified?</button></h2>
+      <div id="q2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion"><div class="accordion-body">Our administrators review company profiles and approve job postings before they appear publicly, protecting candidates from spam or expired vacancies.</div></div>
+    </div>
+    <div class="accordion-item">
+      <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q3">Can I track my application status and interviews?</button></h2>
+      <div id="q3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion"><div class="accordion-body">Yes! Every application displays a 5-stage progress tracker (Applied, Shortlisted, Interview Scheduled, Selected, Offer Received) along with scheduled interview details.</div></div>
+    </div>
+    <div class="accordion-item">
+      <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q4">Can I apply to an expired job?</button></h2>
+      <div id="q4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion"><div class="accordion-body">No. Once a job passes its application deadline or is deactivated by the recruiter, applications are automatically closed.</div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

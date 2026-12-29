@@ -1,0 +1,332 @@
+/* CareerConnect - Modern Job Placement Portal Design System */
+:root {
+  --cc-primary: #4640de;
+  --cc-primary-dark: #342eb8;
+  --cc-primary-soft: #eef2ff;
+  --cc-accent: #10b981;
+  --cc-amber: #f59e0b;
+  --cc-dark: #0f172a;
+  --cc-slate: #475569;
+  --cc-muted: #64748b;
+  --cc-border: #e2e8f0;
+  --cc-bg: #f8fafc;
+  --cc-card: #ffffff;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: var(--cc-bg);
+  color: var(--cc-dark);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+/* Navbar */
+.cc-navbar {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--cc-border);
+}
+
+.cc-brand-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--cc-primary), #6366f1);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+
+.cc-tagline {
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  color: var(--cc-muted);
+  font-weight: 700;
+  display: block;
+  line-height: 1;
+}
+
+.nav-link {
+  font-weight: 500;
+  color: var(--cc-slate);
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: var(--cc-primary);
+}
+
+/* Buttons */
+.btn-primary {
+  background-color: var(--cc-primary);
+  border-color: var(--cc-primary);
+  font-weight: 600;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: var(--cc-primary-dark);
+  border-color: var(--cc-primary-dark);
+}
+
+.btn-outline-primary {
+  color: var(--cc-primary);
+  border-color: var(--cc-primary);
+  font-weight: 600;
+}
+
+.btn-outline-primary:hover {
+  background-color: var(--cc-primary);
+  border-color: var(--cc-primary);
+}
+
+/* Hero */
+.cc-hero {
+  background: radial-gradient(circle at top right, #e0e7ff 0%, #f8fafc 55%, #ecfdf5 100%);
+  border-bottom: 1px solid var(--cc-border);
+  padding: 4rem 0 3.25rem;
+}
+
+.cc-hero-title {
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+}
+
+.cc-hero-title span {
+  color: var(--cc-primary);
+  position: relative;
+}
+
+.cc-search-bar {
+  background: #fff;
+  border: 1px solid var(--cc-border);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px -20px rgba(15, 23, 42, 0.18);
+  padding: 0.65rem;
+}
+
+/* Cards & Badges */
+.cc-card {
+  background: var(--cc-card);
+  border: 1px solid var(--cc-border);
+  border-radius: 14px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.cc-card-hover:hover {
+  transform: translateY(-3px);
+  border-color: #c7d2fe;
+  box-shadow: 0 14px 30px -18px rgba(70, 64, 222, 0.35);
+}
+
+.cc-company-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: var(--cc-primary-soft);
+  color: var(--cc-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.cc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: var(--cc-slate);
+}
+
+.cc-pill-primary {
+  background: var(--cc-primary-soft);
+  color: var(--cc-primary);
+}
+
+.cc-pill-success {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.cc-pill-warning {
+  background: #fffbeb;
+  color: #b45309;
+}
+
+.cc-stat-card {
+  background: #fff;
+  border: 1px solid var(--cc-border);
+  border-radius: 14px;
+  padding: 1.25rem;
+}
+
+.cc-stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+}
+
+/* Dashboard Sidebar Layout */
+.cc-dashboard-shell {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.cc-sidebar {
+  background: #fff;
+  border: 1px solid var(--cc-border);
+  border-radius: 16px;
+  padding: 1rem;
+  position: sticky;
+  top: 84px;
+}
+
+.cc-sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  color: var(--cc-slate);
+  font-weight: 500;
+  text-decoration: none;
+  margin-bottom: 0.25rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.cc-sidebar-link:hover {
+  background: #f1f5f9;
+  color: var(--cc-dark);
+}
+
+.cc-sidebar-link.active {
+  background: var(--cc-primary-soft);
+  color: var(--cc-primary);
+  font-weight: 700;
+}
+
+/* Application Pipeline Stepper */
+.cc-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  margin-top: 0.75rem;
+}
+
+.cc-step {
+  flex: 1;
+  text-align: center;
+  position: relative;
+}
+
+.cc-step-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: #64748b;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cc-step.done .cc-step-dot {
+  background: var(--cc-accent);
+  color: #fff;
+}
+
+.cc-step.current .cc-step-dot {
+  background: var(--cc-primary);
+  color: #fff;
+  box-shadow: 0 0 0 4px var(--cc-primary-soft);
+}
+
+.cc-step-label {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--cc-muted);
+  margin-top: 0.25rem;
+}
+
+/* Chat Bubbles */
+.cc-chat-box {
+  max-height: 440px;
+  overflow-y: auto;
+  padding: 1rem;
+  background: #f8fafc;
+  border-radius: 12px;
+  border: 1px solid var(--cc-border);
+}
+
+.cc-msg {
+  max-width: 75%;
+  padding: 0.7rem 0.95rem;
+  border-radius: 14px;
+  margin-bottom: 0.75rem;
+}
+
+.cc-msg-mine {
+  margin-left: auto;
+  background: var(--cc-primary);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+
+.cc-msg-other {
+  margin-right: auto;
+  background: #fff;
+  border: 1px solid var(--cc-border);
+  color: var(--cc-dark);
+  border-bottom-left-radius: 4px;
+}
+
+/* Footer */
+.cc-footer {
+  background: #0f172a;
+  color: #cbd5e1;
+}
+
+.cc-footer a {
+  color: #94a3b8;
+  text-decoration: none;
+}
+
+.cc-footer a:hover {
+  color: #fff;
+}
+
+@media (max-width: 991.98px) {
+  .cc-dashboard-shell {
+    grid-template-columns: 1fr;
+  }
+  .cc-sidebar {
+    position: static;
+  }
+}

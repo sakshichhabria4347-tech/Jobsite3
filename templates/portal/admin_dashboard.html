@@ -1,0 +1,100 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Admin Dashboard | CareerConnect{% endblock %}
+{% block dashboard_content %}
+<h3 class="fw-bold mb-1">Portal Administration Overview</h3>
+<p class="text-muted small mb-4">Monitor platform growth, approve vacancies, verify employers, and track placements</p>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3"><div class="cc-stat-card"><small class="text-muted">Total Users</small><div class="fs-3 fw-bold">{{ stats.total_users }}</div><small class="text-muted">{{ stats.total_candidates }} candidates &bull; {{ stats.total_employers }} employers</small></div></div>
+  <div class="col-6 col-xl-3"><div class="cc-stat-card"><small class="text-muted">Total Jobs</small><div class="fs-3 fw-bold text-primary">{{ stats.total_jobs }}</div><small class="text-warning">{{ stats.pending_jobs }} pending approval</small></div></div>
+  <div class="col-6 col-xl-3"><div class="cc-stat-card"><small class="text-muted">Applications</small><div class="fs-3 fw-bold text-success">{{ stats.total_applications }}</div><small class="text-muted">{{ stats.pending_companies }} companies pending</small></div></div>
+  <div class="col-6 col-xl-3"><div class="cc-stat-card"><small class="text-muted">Placements</small><div class="fs-3 fw-bold text-info">{{ stats.placements }}</div><small class="text-muted">Selected / Offers</small></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="cc-card p-4 h-100">
+      <h5 class="fw-bold mb-3">Jobs by Category</h5>
+      <canvas id="adminCatChart" height="220"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="cc-card p-4 h-100">
+      <h5 class="fw-bold mb-3">Application Funnel Distribution</h5>
+      <canvas id="adminFunnelChart" height="220"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="cc-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Recent Job Submissions</h5>
+        <a href="{% url 'portal:admin_jobs' %}" class="small text-decoration-none">Moderate Jobs</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Title</th><th>Company</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for job in recent_jobs %}
+              <tr>
+                <td class="small fw-semibold">{{ job.title }}</td>
+                <td class="small">{{ job.company.name }}</td>
+                <td><span class="badge {% if job.approval_status == 'approved' %}bg-success{% elif job.approval_status == 'rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ job.get_approval_status_display }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="cc-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Latest Enquiries</h5>
+        <a href="{% url 'portal:admin_feedback' %}" class="small text-decoration-none">Manage</a>
+      </div>
+      {% for enq in recent_enquiries %}
+        <div class="border-bottom py-2 small">
+          <div class="fw-bold">{{ enq.subject }}</div>
+          <div class="text-muted">{{ enq.name }} ({{ enq.email }}) &bull; {{ enq.get_status_display }}</div>
+        </div>
+      {% empty %}
+        <p class="text-muted small mb-0">No enquiries yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ category_labels|json_script:"cat-labels" }}
+{{ category_values|json_script:"cat-values" }}
+{{ app_status_counts|json_script:"funnel-values" }}
+<script>
+  const catLabels = JSON.parse(document.getElementById("cat-labels").textContent);
+  const catValues = JSON.parse(document.getElementById("cat-values").textContent);
+  const funnelValues = JSON.parse(document.getElementById("funnel-values").textContent);
+
+  const catCtx = document.getElementById("adminCatChart");
+  if (catCtx) {
+    new Chart(catCtx, {
+      type: "bar",
+      data: { labels: catLabels, datasets: [{ label: "Jobs", data: catValues, backgroundColor: "#4640de", borderRadius: 6 }] },
+      options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+    });
+  }
+
+  const funnelCtx = document.getElementById("adminFunnelChart");
+  if (funnelCtx) {
+    new Chart(funnelCtx, {
+      type: "doughnut",
+      data: {
+        labels: ["Applied", "Shortlisted", "Interview", "Selected", "Offer", "Rejected"],
+        datasets: [{ data: funnelValues, backgroundColor: ["#6366f1", "#3b82f6", "#f59e0b", "#10b981", "#059669", "#ef4444"] }]
+      }
+    });
+  }
+</script>
+{% endblock %}

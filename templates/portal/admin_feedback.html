@@ -1,0 +1,60 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Reviews &amp; Enquiries | CareerConnect Admin{% endblock %}
+{% block dashboard_content %}
+<div class="cc-card p-4 mb-4">
+  <h4 class="fw-bold mb-3">Contact Enquiries</h4>
+  {% for enq in enquiries %}
+    <div class="border rounded-3 p-3 mb-2">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <strong>{{ enq.subject }}</strong> &bull; <span class="small text-muted">{{ enq.name }} ({{ enq.email }})</span>
+          <p class="small text-secondary mb-2 mt-1">{{ enq.message }}</p>
+        </div>
+        <span class="badge bg-primary">{{ enq.get_status_display }}</span>
+      </div>
+      <form method="post" class="row g-2 align-items-center">
+        {% csrf_token %}
+        <input type="hidden" name="kind" value="enquiry" />
+        <input type="hidden" name="enquiry_id" value="{{ enq.id }}" />
+        <div class="col-md-3">
+          <select name="status" class="form-select form-select-sm">
+            {% for val, label in enquiry_statuses %}
+              <option value="{{ val }}" {% if enq.status == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-7">
+          <input type="text" name="admin_notes" value="{{ enq.admin_notes }}" class="form-control form-control-sm" placeholder="Admin resolution notes..." />
+        </div>
+        <div class="col-md-2 d-grid">
+          <button type="submit" class="btn btn-outline-primary btn-sm">Save</button>
+        </div>
+      </form>
+    </div>
+  {% empty %}
+    <p class="text-muted small">No enquiries submitted.</p>
+  {% endfor %}
+</div>
+
+<div class="cc-card p-4">
+  <h4 class="fw-bold mb-3">Company Reviews Moderation</h4>
+  {% for rev in reviews %}
+    <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+      <div>
+        <strong class="small">{{ rev.company.name }} ({{ rev.rating }}/5)</strong> &mdash; {{ rev.title }}
+        <div class="small text-muted">{{ rev.comment }}</div>
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="kind" value="review" />
+        <input type="hidden" name="review_id" value="{{ rev.id }}" />
+        <button type="submit" class="btn btn-sm {% if rev.is_approved %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+          {% if rev.is_approved %}Hide{% else %}Approve{% endif %}
+        </button>
+      </form>
+    </div>
+  {% empty %}
+    <p class="text-muted small mb-0">No company reviews yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

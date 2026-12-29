@@ -1,0 +1,52 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Employer &amp; Company Verification | CareerConnect Admin{% endblock %}
+{% block dashboard_content %}
+<div class="cc-card p-4">
+  <h3 class="fw-bold mb-1">Employers &amp; Company Verification</h3>
+  <p class="text-muted small mb-4">Approve company profiles and manage recruiter account access</p>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Company</th><th>Contact</th><th>Verification</th><th>Account</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for comp in companies %}
+          <tr>
+            <td>
+              <div class="fw-bold small">{{ comp.name }}</div>
+              <small class="text-muted">{{ comp.industry_type }} &bull; {{ comp.city }}</small>
+            </td>
+            <td class="small">{{ comp.contact_person_name }}<br/><span class="text-muted">{{ comp.company_email }}</span></td>
+            <td>
+              <span class="badge {% if comp.verification_status == 'verified' %}bg-success{% elif comp.verification_status == 'rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                {{ comp.get_verification_status_display }}
+              </span>
+            </td>
+            <td>{% if comp.owner.is_blocked %}<span class="badge bg-danger">Blocked</span>{% else %}<span class="badge bg-success">Active</span>{% endif %}</td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-1">
+                <form method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="company_id" value="{{ comp.id }}" />
+                  <input type="hidden" name="action" value="verify" />
+                  <button type="submit" class="btn btn-success btn-sm">Verify</button>
+                </form>
+                <form method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="company_id" value="{{ comp.id }}" />
+                  <input type="hidden" name="action" value="reject" />
+                  <button type="submit" class="btn btn-outline-warning btn-sm">Reject</button>
+                </form>
+                <form method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="company_id" value="{{ comp.id }}" />
+                  <input type="hidden" name="action" value="toggle_block" />
+                  <button type="submit" class="btn btn-outline-danger btn-sm">{% if comp.owner.is_blocked %}Unblock{% else %}Block{% endif %}</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

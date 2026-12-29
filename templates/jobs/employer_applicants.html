@@ -1,0 +1,79 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Applicants Pipeline | CareerConnect{% endblock %}
+{% block dashboard_content %}
+<div class="cc-card p-4">
+  <h3 class="fw-bold mb-1">Candidate Applicants</h3>
+  <p class="text-muted small mb-4">Filter applicants by job, skills, experience, or application stage</p>
+
+  <form method="get" class="row g-2 mb-4">
+    <div class="col-md-3">
+      <select name="job" class="form-select form-select-sm">
+        <option value="">All Jobs</option>
+        {% for j in company_jobs %}
+          <option value="{{ j.id }}" {% if filters.job == j.id|stringformat:"s" %}selected{% endif %}>{{ j.title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <select name="status" class="form-select form-select-sm">
+        <option value="">All Statuses</option>
+        {% for val, label in status_choices %}
+          <option value="{{ val }}" {% if filters.status == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <input type="text" name="skill" value="{{ filters.skill|default:'' }}" class="form-control form-control-sm" placeholder="Filter by skill (e.g., Python)" />
+    </div>
+    <div class="col-md-2">
+      <input type="number" name="min_exp" value="{{ filters.min_exp|default:'' }}" class="form-control form-control-sm" placeholder="Min exp (yrs)" />
+    </div>
+    <div class="col-md-2 d-flex gap-1">
+      <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Filter</button>
+      <a href="{% url 'jobs:employer_applicants' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th>Candidate</th>
+          <th>Applied Role</th>
+          <th>Experience &amp; Skills</th>
+          <th>Status</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+          <tr>
+            <td>
+              <div class="fw-bold small">{{ app.candidate.user.get_full_name }}</div>
+              <small class="text-muted">{{ app.candidate.user.email }}</small>
+            </td>
+            <td class="small">{{ app.job.title }}</td>
+            <td class="small">
+              <div>{{ app.candidate.total_experience_years }} yrs &bull; {{ app.candidate.current_location|default:"-" }}</div>
+              {% for sk in app.candidate.skills.all|slice:":3" %}
+                <span class="badge bg-light text-dark border fw-normal">{{ sk.name }}</span>
+              {% endfor %}
+            </td>
+            <td><span class="cc-pill cc-pill-primary">{{ app.get_status_display }}</span></td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-1">
+                {% if app.resume %}
+                  <a href="{% url 'accounts:download_resume_pdf' app.resume.pk %}" class="btn btn-outline-secondary btn-sm" title="Download Resume"><i class="bi bi-download"></i></a>
+                {% endif %}
+                <a href="{% url 'jobs:applicant_detail' app.pk %}" class="btn btn-primary btn-sm">Review</a>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-center text-muted py-4">No matching applicants found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

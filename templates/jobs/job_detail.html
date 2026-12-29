@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} at {{ job.company.name }} | CareerConnect{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="cc-card p-4 mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3">
+          <div class="d-flex align-items-center gap-3">
+            {% if job.company.logo %}
+              <img src="{{ job.company.logo.url }}" alt="{{ job.company.name }}" class="cc-company-avatar" style="width:60px;height:60px;" />
+            {% else %}
+              <span class="cc-company-avatar" style="width:60px;height:60px;font-size:1.3rem;">{{ job.company.name|slice:":2"|upper }}</span>
+            {% endif %}
+            <div>
+              <h2 class="fw-bold mb-1">{{ job.title }}</h2>
+              <div>
+                <a href="{% url 'portal:company_profile' job.company.slug %}" class="fw-semibold text-decoration-none">{{ job.company.name }}</a>
+                {% if job.company.is_verified %}<i class="bi bi-patch-check-fill text-primary ms-1"></i>{% endif %}
+                <span class="text-muted ms-2">&bull; {{ job.location }}</span>
+              </div>
+            </div>
+          </div>
+
+          {% if user.is_authenticated and user.is_candidate %}
+            <form method="post" action="{% url 'jobs:toggle_save_job' job.slug %}">
+              {% csrf_token %}
+              <button type="submit" class="btn {% if is_saved %}btn-warning{% else %}btn-outline-secondary{% endif %} btn-sm">
+                <i class="bi {% if is_saved %}bi-bookmark-fill{% else %}bi-bookmark{% endif %} me-1"></i>
+                {% if is_saved %}Saved{% else %}Save Job{% endif %}
+              </button>
+            </form>
+          {% endif %}
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          <span class="cc-pill cc-pill-primary">{{ job.get_employment_type_display }}</span>
+          <span class="cc-pill cc-pill-success">{{ job.get_work_mode_display }}</span>
+          <span class="cc-pill">{{ job.get_experience_level_display }}</span>
+          <span class="cc-pill">{{ job.vacancies }} Vacanc{{ job.vacancies|pluralize:"y,ies" }}</span>
+          <span class="cc-pill {% if job.is_expired %}bg-danger bg-opacity-10 text-danger{% endif %}">
+            Deadline: {{ job.deadline|date:"M d, Y" }}
+          </span>
+        </div>
+
+        <hr />
+        <h5 class="fw-bold">Job Description</h5>
+        <p class="text-secondary">{{ job.description|linebreaks }}</p>
+
+        <h5 class="fw-bold mt-4">Key Responsibilities</h5>
+        <p class="text-secondary">{{ job.responsibilities|linebreaks }}</p>
+
+        <h5 class="fw-bold mt-4">Requirements &amp; Qualifications</h5>
+        <p class="text-secondary">{{ job.requirements|linebreaks }}</p>
+
+        {% if job.benefits %}
+          <h5 class="fw-bold mt-4">Benefits &amp; Perks</h5>
+          <p class="text-secondary">{{ job.benefits|linebreaks }}</p>
+        {% endif %}
+
+        <h5 class="fw-bold mt-4">Required Skills</h5>
+        <div class="d-flex flex-wrap gap-2">
+          {% for skill in job.required_skills.all %}
+            <span class="badge bg-light text-primary border px-3 py-2">{{ skill.name }}</span>
+          {% empty %}
+            <span class="text-muted small">See requirements above.</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="cc-card p-4 mb-4">
+        <h5 class="fw-bold mb-3">Job Summary</h5>
+        <ul class="list-unstyled small d-grid gap-2 mb-4">
+          <li><strong>Salary:</strong> {{ job.salary_display }}</li>
+          <li><strong>Experience:</strong> {{ job.experience_required }}</li>
+          <li><strong>Qualification:</strong> {{ job.min_qualification }}</li>
+          <li><strong>Category:</strong> {{ job.category.name|default:"General" }}</li>
+          <li><strong>Views:</strong> {{ job.views_count }}</li>
+        </ul>
+
+        {% if not job.can_apply %}
+          <div class="alert alert-danger mb-0">
+            <i class="bi bi-exclamation-triangle me-1"></i>
+            Applications are closed (job expired, inactive, or pending approval).
+          </div>
+        {% elif user.is_authenticated and user.is_candidate %}
+          {% if existing_application %}
+            <div class="alert alert-success">
+              <div class="fw-bold"><i class="bi bi-check-circle me-1"></i> Already Applied</div>
+              <small>Current Status: <strong>{{ existing_application.get_status_display }}</strong></small>
+            </div>
+            <a href="{% url 'accounts:candidate_applications' %}" class="btn btn-outline-primary w-100 btn-sm">Track Application</a>
+          {% else %}
+            <h6 class="fw-bold mb-2">Apply Now</h6>
+            <form method="post" action="{% url 'jobs:apply_job' job.slug %}" enctype="multipart/form-data">
+              {% csrf_token %}
+              {{ apply_form.as_p }}
+              <button type="submit" class="btn btn-primary w-100">Submit Application</button>
+            </form>
+          {% endif %}
+        {% elif user.is_authenticated %}
+          <div class="alert alert-info mb-0 small">Logged in as {{ user.role|title }}. Only candidates can submit applications.</div>
+        {% else %}
+          <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-primary w-100 mb-2">Login as Candidate to Apply</a>
+          <a href="{% url 'accounts:register_candidate' %}" class="btn btn-outline-primary w-100 btn-sm">Create Free Account</a>
+        {% endif %}
+      </div>
+
+      {% if similar_jobs %}
+        <div class="cc-card p-4">
+          <h6 class="fw-bold mb-3">Similar Openings</h6>
+          <div class="d-grid gap-3">
+            {% for sim in similar_jobs %}
+              <a href="{% url 'jobs:job_detail' sim.slug %}" class="text-decoration-none border-bottom pb-2">
+                <div class="fw-semibold text-dark">{{ sim.title }}</div>
+                <small class="text-muted">{{ sim.company.name }} &bull; {{ sim.location }}</small>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

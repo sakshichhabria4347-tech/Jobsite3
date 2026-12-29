@@ -1,0 +1,50 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Online Skill Assessments | CareerConnect{% endblock %}
+{% block dashboard_content %}
+<div class="cc-card p-4 mb-4">
+  <h3 class="fw-bold mb-1">Online Skill &amp; Aptitude Assessments</h3>
+  <p class="text-muted small mb-4">Test your technical, aptitude, logical reasoning, and communication readiness</p>
+
+  <div class="row g-3">
+    {% for test in assessments %}
+      <div class="col-md-6">
+        <div class="border rounded-3 p-3 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <span class="cc-pill cc-pill-primary mb-2">{{ test.get_category_display }}</span>
+            <h5 class="fw-bold">{{ test.title }}</h5>
+            <p class="small text-secondary">{{ test.description }}</p>
+          </div>
+          <div class="d-flex justify-content-between align-items-center pt-2 border-top small">
+            <span class="text-muted">{{ test.question_count }} Questions &bull; {{ test.duration_minutes }} mins</span>
+            <a href="{% url 'portal:take_assessment' test.slug %}" class="btn btn-primary btn-sm">Start Test</a>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12"><p class="text-muted small">No assessments configured yet.</p></div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="cc-card p-4">
+  <h5 class="fw-bold mb-3">Your Assessment History</h5>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead><tr><th>Assessment</th><th>Score</th><th>Percentage</th><th>Result</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for att in attempts %}
+          <tr>
+            <td class="small fw-semibold">{{ att.assessment.title }}</td>
+            <td class="small">{{ att.score }}/{{ att.total_questions }}</td>
+            <td class="small">{{ att.percentage }}%</td>
+            <td>{% if att.passed %}<span class="badge bg-success">Passed</span>{% else %}<span class="badge bg-danger">Needs Practice</span>{% endif %}</td>
+            <td class="small text-muted">{{ att.completed_at|date:"M d, Y" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-muted small">You haven't taken any assessments yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

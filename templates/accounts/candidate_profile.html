@@ -1,0 +1,90 @@
+{% extends "dashboard_base.html" %}
+{% block title %}My Profile | CareerConnect{% endblock %}
+{% block dashboard_content %}
+<div class="cc-card p-4 mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h3 class="fw-bold mb-0">Candidate Profile</h3>
+      <small class="text-muted">Profile Completion: {{ profile.completion_percentage }}%</small>
+    </div>
+    {% if profile.profile_photo %}
+      <img src="{{ profile.profile_photo.url }}" alt="Profile Photo" class="rounded-circle object-fit-cover" style="width:56px;height:56px;" />
+    {% endif %}
+  </div>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="hidden" name="form_type" value="profile" />
+    <div class="row g-3">
+      {% for field in profile_form %}
+        <div class="col-md-6">
+          <label class="form-label fw-semibold small">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+          {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    <button type="submit" class="btn btn-primary mt-4 px-4">Save Profile Changes</button>
+  </form>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="cc-card p-4 h-100">
+      <h5 class="fw-bold mb-3">Education History</h5>
+      {% for edu in educations %}
+        <div class="d-flex justify-content-between align-items-start border rounded-3 p-3 mb-2">
+          <div>
+            <div class="fw-bold small">{{ edu.degree }} {% if edu.field_of_study %}({{ edu.field_of_study }}){% endif %}</div>
+            <div class="small text-muted">{{ edu.institution }} &bull; {{ edu.start_year }} - {{ edu.end_year|default:"Present" }}</div>
+            {% if edu.grade %}<small class="text-primary">Grade: {{ edu.grade }}</small>{% endif %}
+          </div>
+          <form method="post" action="{% url 'accounts:delete_education' edu.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+          </form>
+        </div>
+      {% empty %}
+        <p class="small text-muted">No education entries added yet.</p>
+      {% endfor %}
+      <hr />
+      <h6 class="fw-semibold">Add Education</h6>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="education" />
+        {{ edu_form.as_p }}
+        <button type="submit" class="btn btn-outline-primary btn-sm">Add Education</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="cc-card p-4 h-100">
+      <h5 class="fw-bold mb-3">Work Experience</h5>
+      {% for exp in experiences %}
+        <div class="d-flex justify-content-between align-items-start border rounded-3 p-3 mb-2">
+          <div>
+            <div class="fw-bold small">{{ exp.job_title }} at {{ exp.company_name }}</div>
+            <div class="small text-muted">{{ exp.start_date|date:"M Y" }} - {% if exp.is_current %}Present{% else %}{{ exp.end_date|date:"M Y" }}{% endif %}</div>
+            {% if exp.description %}<p class="small text-secondary mb-0 mt-1">{{ exp.description }}</p>{% endif %}
+          </div>
+          <form method="post" action="{% url 'accounts:delete_experience' exp.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+          </form>
+        </div>
+      {% empty %}
+        <p class="small text-muted">No work experience entries added yet.</p>
+      {% endfor %}
+      <hr />
+      <h6 class="fw-semibold">Add Experience</h6>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="experience" />
+        {{ exp_form.as_p }}
+        <button type="submit" class="btn btn-outline-primary btn-sm">Add Experience</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

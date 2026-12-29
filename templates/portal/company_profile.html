@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ company.name }} | CareerConnect{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="cc-card p-4 mb-4">
+    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+      <div class="d-flex align-items-center gap-3">
+        {% if company.logo %}
+          <img src="{{ company.logo.url }}" alt="{{ company.name }}" class="cc-company-avatar" style="width:64px;height:64px;" />
+        {% else %}
+          <span class="cc-company-avatar" style="width:64px;height:64px;font-size:1.4rem;">{{ company.name|slice:":2"|upper }}</span>
+        {% endif %}
+        <div>
+          <h2 class="fw-bold mb-1">
+            {{ company.name }}
+            {% if company.is_verified %}
+              <span class="badge bg-primary bg-opacity-10 text-primary fs-6 ms-1"><i class="bi bi-patch-check-fill"></i> Verified</span>
+            {% endif %}
+          </h2>
+          <div class="text-muted small">
+            {{ company.industry_type }} &bull; {{ company.company_size }} &bull; {{ company.city }}
+            {% if avg_rating %}
+              &bull; <span class="text-warning fw-semibold"><i class="bi bi-star-fill"></i> {{ avg_rating|floatformat:1 }}/5</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% if company.website %}
+        <a href="{{ company.website }}" target="_blank" rel="noopener" class="btn btn-outline-primary">
+          <i class="bi bi-box-arrow-up-right me-1"></i> Visit Website
+        </a>
+      {% endif %}
+    </div>
+    <hr />
+    <p class="text-secondary mb-2">{{ company.description }}</p>
+    <div class="small text-muted"><i class="bi bi-geo-alt me-1"></i> {{ company.address }}</div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <h4 class="fw-bold mb-3">Open Vacancies ({{ open_jobs|length }})</h4>
+      <div class="row g-3">
+        {% for job in open_jobs %}
+          <div class="col-md-6">{% include "partials/job_card.html" %}</div>
+        {% empty %}
+          <div class="col-12"><div class="cc-card p-4 text-muted">No active vacancies right now.</div></div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="cc-card p-4 mb-4">
+        <h5 class="fw-bold mb-3">Company Reviews</h5>
+        {% for rev in reviews %}
+          <div class="pb-3 mb-3 border-bottom">
+            <div class="d-flex justify-content-between">
+              <strong class="small">{{ rev.title }}</strong>
+              <span class="text-warning small">{% for _ in "12345"|make_list %}{% if forloop.counter <= rev.rating %}<i class="bi bi-star-fill"></i>{% endif %}{% endfor %}</span>
+            </div>
+            <p class="small text-secondary mb-1">{{ rev.comment }}</p>
+            <small class="text-muted">By {{ rev.author.get_full_name|default:"Member" }}</small>
+          </div>
+        {% empty %}
+          <p class="small text-muted">No reviews yet. Be the first to review!</p>
+        {% endfor %}
+
+        {% if user.is_authenticated %}
+          <form method="post" class="mt-3">
+            {% csrf_token %}
+            <h6 class="fw-semibold">Leave a Review</h6>
+            {{ review_form.as_p }}
+            <button type="submit" class="btn btn-primary btn-sm w-100">Submit Review</button>
+          </form>
+        {% else %}
+          <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary btn-sm w-100">Login to leave a review</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

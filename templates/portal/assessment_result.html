@@ -1,0 +1,20 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Assessment Result | CareerConnect{% endblock %}
+{% block dashboard_content %}
+<div class="cc-card p-5 text-center mx-auto" style="max-width:600px;">
+  {% if attempt.passed %}
+    <i class="bi bi-trophy-fill fs-1 text-success mb-2"></i>
+    <h2 class="fw-bold text-success">Congratulations! You Passed</h2>
+  {% else %}
+    <i class="bi bi-journal-check fs-1 text-warning mb-2"></i>
+    <h2 class="fw-bold">Assessment Completed</h2>
+  {% endif %}
+  <p class="text-muted">{{ assessment.title }}</p>
+  <div class="display-4 fw-bold my-3">{{ attempt.percentage }}%</div>
+  <p class="mb-4">You answered <strong>{{ attempt.score }}</strong> out of <strong>{{ attempt.total_questions }}</strong> questions correctly (Pass mark: {{ assessment.passing_percentage }}%).</p>
+  <div class="d-flex justify-content-center gap-2">
+    <a href="{% url 'portal:assessments' %}" class="btn btn-primary">Back to Assessments</a>
+    <a href="{% url 'accounts:candidate_dashboard' %}" class="btn btn-outline-secondary">Dashboard</a>
+  </div>
+</div>
+{% endblock %}

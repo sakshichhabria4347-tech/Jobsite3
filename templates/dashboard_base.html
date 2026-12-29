@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+  <div class="cc-dashboard-shell">
+    <aside class="cc-sidebar">
+      <div class="d-flex align-items-center gap-2 pb-3 mb-3 border-bottom">
+        <div class="cc-company-avatar" style="width:40px;height:40px;font-size:0.95rem;">
+          {{ user.first_name|default:user.email|slice:":2"|upper }}
+        </div>
+        <div class="overflow-hidden">
+          <div class="fw-bold text-truncate">{{ user.get_full_name|default:user.email }}</div>
+          <span class="badge bg-light text-primary border text-capitalize">{{ user.role }}</span>
+        </div>
+      </div>
+
+      {% if user.is_portal_admin %}
+        <a class="cc-sidebar-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}" href="{% url 'portal:admin_dashboard' %}"><i class="bi bi-grid"></i> Overview</a>
+        <a class="cc-sidebar-link {% if request.resolver_match.url_name == 'admin_candidates' %}active{% endif %}" href="{% url 'portal:admin_candidates' %}"><i class="bi bi-people"></i> Candidates</a>
+        <a class="cc-sidebar-link {% if request.resolver_match.url_name == 'admin_employers' %}active{% endif %}" href="{% url 'portal:admin_employers' %}"><i class="bi bi-building-check"></i> Employers &amp; Verification</a>
+        <a class="cc-sidebar-link {% if request.resolver_match.url_name == 'admin_jobs' %}active{% endif %}" href="{% url 'portal:admin_jobs' %}"><i class="bi bi-briefcase"></i> Job Moderation</a>
+        <a class="cc-sidebar-link {% if request.resolver_match.url_name == 'admin_applications' %}active{% endif %}" href="{% url 'portal:admin_applications' %}"><i class="bi bi-file-earmark-check"></i> Applications</a>
+        <a class="cc-sidebar-link {% if request.resolver_match.url_name == 'admin_reports' %}active{% endif %}" href="{% url 'portal:admin_reports' %}"><i class="bi bi-bar-chart"></i> Placement Reports</a>
+        <a class="cc-sidebar-link {% if request.resolver_match.url_name == 'admin_feedback' %}active{% endif %}" href="{% url 'portal:admin_feedback' %}"><i class="bi bi-chat-square-text"></i> Reviews &amp; Enquiries</a>
+        <a class="cc-sidebar-link {% if request.resolver_match.url_name == 'admin_blogs' %}active{% endif %}" href="{% url 'portal:admin_blogs' %}"><i class="bi bi-journal-richtext"></i> Career Advice Blogs</a>
+        <a class="cc-sidebar-link {% if request.resolver_match.url_name == 'admin_announcements' %}active{% endif %}" href="{% url 'portal:admin_announcements' %}"><i class="bi bi-megaphone"></i> Announcements</a>
+        <a class="cc-sidebar-link {% if request.resolver_match.url_name == 'admin_settings' %}active{% endif %}" href="{% url 'portal:admin_settings' %}"><i class="bi bi-gear"></i> Portal Settings</a>
+      {% elif user.is_employer %}
+        <a class="cc-sidebar-link {% if request.resolver_match.url_name == 'employer_dashboard' %}active{% endif %}" href="{% url 'accounts:employer_dashboard' %}"><i class="bi bi-grid"></i> Recruiter Overview</a>
+        <a class="cc-sidebar-link {% if request.resolver_match.url_name == 'post_job' %}active{% endif %}" href="{% url 'jobs:post_job' %}"><i class="bi bi-plus-circle"></i> Post a New Job</a>
+        <a class="cc-sidebar-link {% if request.resolver_match.url_name == 'employer_jobs' %}active{% endif %}" href="{% url 'jobs:employer_jobs' %}"><i class="bi bi-briefcase"></i> Manage Job Postings</a>
+        <a class="cc-sidebar-link {% if request.resolver_match.url_name == 'employer_applicants' %}active{% endif %}" href="{% url 'jobs:employer_applicants' %}"><i class="bi bi-people"></i> Applicants Pipeline</a>
+        <a class="cc-sidebar-link {% if request.resolver_match.url_name == 'interviews' %}active{% endif %}" href="{% url 'jobs:interviews' %}"><i class="bi bi-calendar-event"></i> Interview Schedule</a>
+        <a class="cc-sidebar-link {% if request.resolver_match.url_name == 'chat_inbox' %}active{% endif %}" href="{% url 'portal:chat_inbox' %}"><i class="bi bi-chat-dots"></i> Messages</a>
+        <a class="cc-sidebar-link {% if request.resolver_match.url_name == 'employer_company_profile' %}active{% endif %}" href="{% url 'accounts:employer_company_profile' %}"><i class="bi bi-building"></i> Company Profile</a>
+      {% else %}
+        <a class="cc-sidebar-link {% if request.resolver_match.url_name == 'candidate_dashboard' %}active{% endif %}" href="{% url 'accounts:candidate_dashboard' %}"><i class="bi bi-grid"></i> Candidate Overview</a>
+        <a class="cc-sidebar-link {% if request.resolver_match.url_name == 'candidate_profile' %}active{% endif %}" href="{% url 'accounts:candidate_profile' %}"><i class="bi bi-person-badge"></i> My Profile &amp; Skills</a>
+        <a class="cc-sidebar-link {% if request.resolver_match.url_name == 'candidate_resumes' %}active{% endif %}" href="{% url 'accounts:candidate_resumes' %}"><i class="bi bi-file-earmark-pdf"></i> Resumes &amp; Builder</a>
+        <a class="cc-sidebar-link {% if request.resolver_match.url_name == 'candidate_applications' %}active{% endif %}" href="{% url 'accounts:candidate_applications' %}"><i class="bi bi-send-check"></i> Applied Jobs</a>
+        <a class="cc-sidebar-link {% if request.resolver_match.url_name == 'candidate_saved_jobs' %}active{% endif %}" href="{% url 'accounts:candidate_saved_jobs' %}"><i class="bi bi-bookmark"></i> Saved Jobs</a>
+        <a class="cc-sidebar-link {% if request.resolver_match.url_name == 'interviews' %}active{% endif %}" href="{% url 'jobs:interviews' %}"><i class="bi bi-calendar-event"></i> Interviews</a>
+        <a class="cc-sidebar-link {% if request.resolver_match.url_name == 'assessments' %}active{% endif %}" href="{% url 'portal:assessments' %}"><i class="bi bi-patch-check"></i> Skill Assessments</a>
+        <a class="cc-sidebar-link {% if request.resolver_match.url_name == 'chat_inbox' %}active{% endif %}" href="{% url 'portal:chat_inbox' %}"><i class="bi bi-chat-dots"></i> Messages</a>
+        <a class="cc-sidebar-link {% if request.resolver_match.url_name == 'verify_account' %}active{% endif %}" href="{% url 'accounts:verify_account' %}"><i class="bi bi-shield-check"></i> Verification</a>
+      {% endif %}
+    </aside>
+
+    <section class="min-w-0">
+      {% block dashboard_content %}{% endblock %}
+    </section>
+  </div>
+</div>
+{% endblock %}

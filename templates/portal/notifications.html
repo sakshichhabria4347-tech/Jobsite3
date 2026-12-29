@@ -1,0 +1,31 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Notifications | CareerConnect{% endblock %}
+{% block dashboard_content %}
+<div class="cc-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="fw-bold mb-0">Notifications</h3>
+      <small class="text-muted">Job alerts, application status updates, interview invitations, and announcements</small>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-outline-primary btn-sm">Mark All Read</button>
+    </form>
+  </div>
+
+  {% for notif in notifications %}
+    <div class="border rounded-3 p-3 mb-2 {% if not notif.is_read %}bg-light border-primary border-opacity-25{% endif %}">
+      <div class="d-flex justify-content-between align-items-center">
+        <strong class="small">{{ notif.title }}</strong>
+        <small class="text-muted">{{ notif.created_at|date:"M d, Y h:i A" }}</small>
+      </div>
+      <p class="small text-secondary mb-1 mt-1">{{ notif.message }}</p>
+      {% if notif.link %}
+        <a href="{{ notif.link }}" class="small fw-semibold text-decoration-none">Open &rarr;</a>
+      {% endif %}
+    </div>
+  {% empty %}
+    <p class="text-muted small mb-0">You have no notifications right now.</p>
+  {% endfor %}
+</div>
+{% endblock %}

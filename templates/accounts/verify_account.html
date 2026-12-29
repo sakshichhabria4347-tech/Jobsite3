@@ -1,0 +1,57 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Verify Account | CareerConnect{% endblock %}
+{% block dashboard_content %}
+<div class="cc-card p-4">
+  <h3 class="fw-bold mb-1">Account Verification</h3>
+  <p class="text-muted small mb-4">Verify your email address and mobile number to boost trust with recruiters and candidates.</p>
+
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="border rounded-3 p-3 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h6 class="fw-bold mb-0"><i class="bi bi-envelope-check me-2 text-primary"></i>Email Verification</h6>
+          {% if user.email_verified %}
+            <span class="badge bg-success">Verified</span>
+          {% else %}
+            <span class="badge bg-warning text-dark">Pending</span>
+          {% endif %}
+        </div>
+        <p class="small text-muted">Registered Email: <strong>{{ user.email }}</strong></p>
+        {% if not user.email_verified %}
+          <a href="{% url 'accounts:verify_email' demo_email_token %}" class="btn btn-outline-primary btn-sm">
+            Click to Verify Email Now
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="border rounded-3 p-3 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h6 class="fw-bold mb-0"><i class="bi bi-phone me-2 text-primary"></i>Mobile OTP Verification</h6>
+          {% if user.mobile_verified %}
+            <span class="badge bg-success">Verified</span>
+          {% else %}
+            <span class="badge bg-warning text-dark">Pending</span>
+          {% endif %}
+        </div>
+        <p class="small text-muted">Mobile: <strong>{{ user.mobile_number|default:"Not provided" }}</strong></p>
+        {% if not user.mobile_verified %}
+          <div class="alert alert-info py-2 small">Demo OTP for testing: <strong>{{ demo_otp }}</strong></div>
+          <form method="post" class="d-flex gap-2 mb-2">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="verify_otp" />
+            <input type="text" name="otp" class="form-control form-control-sm" placeholder="Enter 6-digit OTP" maxlength="6" required />
+            <button type="submit" class="btn btn-primary btn-sm">Verify OTP</button>
+          </form>
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="resend" />
+            <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none">Resend OTP &amp; Verification Email</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

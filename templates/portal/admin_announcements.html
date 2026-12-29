@@ -1,0 +1,28 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Broadcast Announcements | CareerConnect Admin{% endblock %}
+{% block dashboard_content %}
+<div class="cc-card p-4" style="max-width:680px;">
+  <h3 class="fw-bold mb-1">Send Portal Announcement</h3>
+  <p class="text-muted small mb-4">Deliver instant notifications to candidates, employers, or all active users</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="mb-3">
+      <label class="form-label fw-semibold small">Target Audience</label>
+      <select name="audience" class="form-select">
+        <option value="all">All Users</option>
+        <option value="candidates">Candidates Only</option>
+        <option value="employers">Employers Only</option>
+      </select>
+    </div>
+    <div class="mb-3">
+      <label class="form-label fw-semibold small">Announcement Title</label>
+      <input type="text" name="title" class="form-control" required />
+    </div>
+    <div class="mb-3">
+      <label class="form-label fw-semibold small">Message</label>
+      <textarea name="message" class="form-control" rows="4" required></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Send Announcement</button>
+  </form>
+</div>
+{% endblock %}

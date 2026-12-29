@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Contact Us | CareerConnect{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <h1 class="fw-bold mb-3">Get in Touch</h1>
+      <p class="text-secondary mb-4">Have questions about job postings, employer verification, or your candidate account? Send us an enquiry.</p>
+      <div class="cc-card p-4 d-grid gap-3">
+        <div><strong><i class="bi bi-envelope text-primary me-2"></i>Email:</strong> {{ portal_settings.contact_email|default:"support@careerconnect.local" }}</div>
+        <div><strong><i class="bi bi-telephone text-primary me-2"></i>Phone:</strong> {{ portal_settings.contact_phone|default:"+91 80 4123 9000" }}</div>
+        <div><strong><i class="bi bi-geo-alt text-primary me-2"></i>Office:</strong> {{ portal_settings.office_address|default:"Bengaluru, India" }}</div>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="cc-card p-4">
+        <h4 class="fw-bold mb-3">Send an Enquiry</h4>
+        <form method="post">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <button type="submit" class="btn btn-primary px-4">Submit Enquiry</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

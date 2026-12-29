@@ -1,0 +1,25 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Messages | CareerConnect{% endblock %}
+{% block dashboard_content %}
+<div class="cc-card p-4">
+  <h3 class="fw-bold mb-1">Chat &amp; Messaging</h3>
+  <p class="text-muted small mb-4">Direct conversations between recruiters and job applicants</p>
+  {% for th in threads %}
+    <a href="{% url 'portal:chat_thread' th.application.id %}" class="d-flex justify-content-between align-items-center border rounded-3 p-3 mb-2 text-decoration-none text-dark cc-card-hover">
+      <div>
+        <div class="fw-bold small">
+          {% if user.is_employer %}
+            {{ th.candidate.get_full_name|default:th.candidate.email }}
+          {% else %}
+            {{ th.application.job.company.name }} ({{ th.employer.get_full_name|default:th.employer.email }})
+          {% endif %}
+        </div>
+        <small class="text-muted">Role: {{ th.application.job.title }}</small>
+      </div>
+      <span class="btn btn-outline-primary btn-sm">Open Chat</span>
+    </a>
+  {% empty %}
+    <p class="text-muted small mb-0">No active conversations yet. Open any job application to start messaging.</p>
+  {% endfor %}
+</div>
+{% endblock %}

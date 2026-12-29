@@ -1,0 +1,52 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Candidate Management | CareerConnect Admin{% endblock %}
+{% block dashboard_content %}
+<div class="cc-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0">Candidate Management</h3>
+    <form method="get" class="d-flex gap-2">
+      <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search name or email..." />
+      <button type="submit" class="btn btn-primary btn-sm">Search</button>
+    </form>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Candidate</th><th>Mobile</th><th>Verification</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for c in candidates %}
+          <tr>
+            <td>
+              <div class="fw-bold small">{{ c.get_full_name|default:c.email }}</div>
+              <small class="text-muted">{{ c.email }}</small>
+            </td>
+            <td class="small">{{ c.mobile_number|default:"-" }}</td>
+            <td class="small">
+              <span class="badge {% if c.email_verified %}bg-success{% else %}bg-secondary{% endif %}">Email</span>
+              <span class="badge {% if c.mobile_verified %}bg-success{% else %}bg-secondary{% endif %}">Mobile</span>
+            </td>
+            <td>
+              {% if c.is_blocked %}<span class="badge bg-danger">Blocked</span>{% else %}<span class="badge bg-success">Active</span>{% endif %}
+            </td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-1">
+                <form method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="user_id" value="{{ c.id }}" />
+                  <input type="hidden" name="action" value="verify" />
+                  <button type="submit" class="btn btn-outline-success btn-sm">Verify</button>
+                </form>
+                <form method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="user_id" value="{{ c.id }}" />
+                  <input type="hidden" name="action" value="toggle_block" />
+                  <button type="submit" class="btn btn-outline-danger btn-sm">{% if c.is_blocked %}Unblock{% else %}Block{% endif %}</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Job Moderation | CareerConnect Admin{% endblock %}
+{% block dashboard_content %}
+<div class="cc-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0">Job Moderation</h3>
+    <div class="d-flex gap-2">
+      <a href="{% url 'portal:admin_jobs' %}" class="btn btn-sm {% if not status_filter %}btn-primary{% else %}btn-outline-secondary{% endif %}">All</a>
+      <a href="?status=pending" class="btn btn-sm {% if status_filter == 'pending' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Pending</a>
+      <a href="?status=approved" class="btn btn-sm {% if status_filter == 'approved' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Approved</a>
+      <a href="?status=rejected" class="btn btn-sm {% if status_filter == 'rejected' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Rejected</a>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Job</th><th>Company</th><th>Status</th><th>Featured</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for job in jobs %}
+          <tr>
+            <td>
+              <a href="{% url 'jobs:job_detail' job.slug %}" class="fw-bold text-dark text-decoration-none small">{{ job.title }}</a>
+              <div class="small text-muted">{{ job.location }} &bull; Deadline {{ job.deadline|date:"M d, Y" }}</div>
+            </td>
+            <td class="small">{{ job.company.name }}</td>
+            <td><span class="badge {% if job.approval_status == 'approved' %}bg-success{% elif job.approval_status == 'rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ job.get_approval_status_display }}</span></td>
+            <td>{% if job.is_featured %}<span class="badge bg-info text-dark">Featured</span>{% else %}-{% endif %}</td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-1">
+                <form method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="job_id" value="{{ job.id }}" />
+                  <input type="hidden" name="action" value="approve" />
+                  <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                </form>
+                <form method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="job_id" value="{{ job.id }}" />
+                  <input type="hidden" name="action" value="reject" />
+                  <button type="submit" class="btn btn-outline-warning btn-sm">Reject</button>
+                </form>
+                <form method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="job_id" value="{{ job.id }}" />
+                  <input type="hidden" name="action" value="toggle_featured" />
+                  <button type="submit" class="btn btn-outline-primary btn-sm">Feature</button>
+                </form>
+                <form method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="job_id" value="{{ job.id }}" />
+                  <input type="hidden" name="action" value="delete" />
+                  <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Candidate Dashboard | CareerConnect{% endblock %}
+{% block dashboard_content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+  <div>
+    <h3 class="fw-bold mb-0">Hello, {{ user.first_name|default:user.email }}</h3>
+    <p class="text-muted small mb-0">Track your applications, recommended jobs, and upcoming interviews</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'jobs:browse_jobs' %}" class="btn btn-primary btn-sm"><i class="bi bi-search me-1"></i> Find Jobs</a>
+    <a href="{% url 'accounts:candidate_resumes' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-file-earmark-plus me-1"></i> Resume Builder</a>
+  </div>
+</div>
+
+<!-- Profile Completion Banner -->
+<div class="cc-card p-3 mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <span class="fw-semibold small">Profile Completion: <strong>{{ profile.completion_percentage }}%</strong></span>
+    <a href="{% url 'accounts:candidate_profile' %}" class="small text-decoration-none fw-semibold">Complete Profile &rarr;</a>
+  </div>
+  <div class="progress" style="height:8px;">
+    <div class="progress-bar bg-primary" style="width:{{ profile.completion_percentage }}%;"></div>
+  </div>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <div class="cc-stat-card">
+      <small class="text-muted">Applied Jobs</small>
+      <div class="fs-3 fw-bold text-primary">{{ stats.total_applied }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="cc-stat-card">
+      <small class="text-muted">Shortlisted / Offers</small>
+      <div class="fs-3 fw-bold text-success">{{ stats.shortlisted }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="cc-stat-card">
+      <small class="text-muted">Upcoming Interviews</small>
+      <div class="fs-3 fw-bold text-warning">{{ stats.interviews }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="cc-stat-card">
+      <small class="text-muted">Saved Jobs</small>
+      <div class="fs-3 fw-bold">{{ stats.saved }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="cc-card p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Recent Applications</h5>
+        <a href="{% url 'accounts:candidate_applications' %}" class="small text-decoration-none">View All</a>
+      </div>
+      {% for app in recent_applications %}
+        <div class="border rounded-3 p-3 mb-2">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <a href="{% url 'jobs:job_detail' app.job.slug %}" class="fw-bold text-dark text-decoration-none">{{ app.job.title }}</a>
+              <div class="small text-muted">{{ app.job.company.name }} &bull; Applied {{ app.applied_at|date:"M d, Y" }}</div>
+            </div>
+            <span class="cc-pill cc-pill-primary">{{ app.get_status_display }}</span>
+          </div>
+        </div>
+      {% empty %}
+        <p class="text-muted small mb-0">You haven't applied to any jobs yet. <a href="{% url 'jobs:browse_jobs' %}">Browse open positions</a>.</p>
+      {% endfor %}
+    </div>
+
+    <div class="cc-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Smart Job Recommendations</h5>
+        <a href="{% url 'jobs:browse_jobs' %}" class="small text-decoration-none">Explore More</a>
+      </div>
+      <div class="row g-3">
+        {% for job in recommended_jobs %}
+          <div class="col-md-6">{% include "partials/job_card.html" %}</div>
+        {% empty %}
+          <div class="col-12 text-muted small">Add skills and preferred role to your profile for personalized recommendations.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="cc-card p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Upcoming Interviews</h5>
+        <a href="{% url 'jobs:interviews' %}" class="small text-decoration-none">All</a>
+      </div>
+      {% for iv in upcoming_interviews %}
+        <div class="border rounded-3 p-3 mb-2">
+          <div class="fw-bold small">{{ iv.application.job.title }}</div>
+          <div class="small text-muted">{{ iv.application.job.company.name }}</div>
+          <div class="small text-primary mt-1"><i class="bi bi-clock me-1"></i>{{ iv.scheduled_at|date:"M d, Y h:i A" }} ({{ iv.get_mode_display }})</div>
+        </div>
+      {% empty %}
+        <p class="text-muted small mb-0">No upcoming interviews scheduled.</p>
+      {% endfor %}
+    </div>
+
+    <div class="cc-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Skill Assessments</h5>
+        <a href="{% url 'portal:assessments' %}" class="small text-decoration-none">Take Test</a>
+      </div>
+      {% for att in recent_attempts %}
+        <div class="d-flex justify-content-between align-items-center border-bottom py-2 small">
+          <span>{{ att.assessment.title }}</span>
+          <span class="badge {% if att.passed %}bg-success{% else %}bg-secondary{% endif %}">{{ att.percentage }}%</span>
+        </div>
+      {% empty %}
+        <p class="text-muted small mb-0">Boost your profile by completing an aptitude or technical assessment.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

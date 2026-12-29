@@ -1,0 +1,27 @@
+{% extends "dashboard_base.html" %}
+{% block title %}{% if is_edit %}Edit Job{% else %}Post a Job{% endif %} | CareerConnect{% endblock %}
+{% block dashboard_content %}
+<div class="cc-card p-4">
+  <h3 class="fw-bold mb-1">{% if is_edit %}Edit Job Posting{% else %}Publish a New Job Vacancy{% endif %}</h3>
+  <p class="text-muted small mb-4">Provide clear role details, required skills, salary range, and application deadline</p>
+
+  <form method="post">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger small">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="row g-3">
+      {% for field in form %}
+        <div class="col-md-6">
+          <label class="form-label fw-semibold small">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+          {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    <div class="mt-4 d-flex gap-2">
+      <button type="submit" class="btn btn-primary px-4">{% if is_edit %}Save Changes{% else %}Submit Job Posting{% endif %}</button>
+      <a href="{% url 'jobs:employer_jobs' %}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

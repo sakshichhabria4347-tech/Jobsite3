@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Career Advice &amp; Guides | CareerConnect{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3">
+    <div>
+      <h1 class="fw-bold mb-1">Career Advice &amp; Skill Development</h1>
+      <p class="text-muted mb-0">Interview preparation, resume strategies, and career growth guides</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'portal:career_advice' %}" class="btn btn-sm {% if not selected_category %}btn-primary{% else %}btn-outline-secondary{% endif %}">All</a>
+      {% for key, label in categories %}
+        <a href="?category={{ key }}" class="btn btn-sm {% if selected_category == key %}btn-primary{% else %}btn-outline-secondary{% endif %}">{{ label }}</a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="row g-4">
+    {% for post in posts %}
+      <div class="col-md-6 col-lg-4">
+        <div class="cc-card cc-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <span class="cc-pill cc-pill-primary mb-2">{{ post.get_category_display }}</span>
+            <h5 class="fw-bold mb-2">{{ post.title }}</h5>
+            <p class="small text-secondary">{{ post.excerpt }}</p>
+          </div>
+          <div class="pt-3 border-top d-flex justify-content-between align-items-center small">
+            <span class="text-muted">{{ post.created_at|date:"M d, Y" }} &bull; {{ post.read_time_minutes }} min read</span>
+            <a href="{% url 'portal:blog_detail' post.slug %}" class="fw-semibold text-decoration-none">Read &rarr;</a>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12"><p class="text-muted">No career articles published in this category yet.</p></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
