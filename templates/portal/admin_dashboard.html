@@ -1,8 +1,18 @@
 {% extends "dashboard_base.html" %}
 {% block title %}Admin Dashboard | CareerConnect{% endblock %}
 {% block dashboard_content %}
-<h3 class="fw-bold mb-1">Portal Administration Overview</h3>
-<p class="text-muted small mb-4">Monitor platform growth, approve vacancies, verify employers, and track placements</p>
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+  <div>
+    <h3 class="fw-bold mb-1">Portal Administration Overview</h3>
+    <p class="text-muted small mb-0">Monitor platform growth, approve vacancies, verify employers, and track placements</p>
+  </div>
+  <form method="post" action="{% url 'portal:admin_seed_demo' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-primary btn-sm">
+      <i class="bi bi-magic me-1"></i> Generate Demo Content
+    </button>
+  </form>
+</div>
 
 <div class="row g-3 mb-4">
   <div class="col-6 col-xl-3"><div class="cc-stat-card"><small class="text-muted">Total Users</small><div class="fs-3 fw-bold">{{ stats.total_users }}</div><small class="text-muted">{{ stats.total_candidates }} candidates &bull; {{ stats.total_employers }} employers</small></div></div>

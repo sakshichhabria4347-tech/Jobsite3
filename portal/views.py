@@ -763,3 +763,20 @@ def admin_settings(request):
     else:
         form = PortalSettingForm(instance=setting)
     return render(request, "portal/admin_settings.html", {"form": form})
+
+
+@role_required("admin")
+def admin_seed_demo(request):
+    """Trigger seed_data and demo jobs/blogs generation from the Admin Dashboard."""
+    if request.method == "POST":
+        from django.core.management import call_command
+        from generate_demo_content import generate_blogs, generate_jobs
+
+        call_command("seed_data")
+        jobs_created = generate_jobs(9)
+        blogs_created = generate_blogs(4)
+        messages.success(
+            request,
+            f"Demo content generated! Added {jobs_created} new jobs and {blogs_created} new blog posts.",
+        )
+    return redirect("portal:admin_dashboard")

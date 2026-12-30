@@ -37,4 +37,5 @@ urlpatterns = [
     path("admin-panel/blogs/<int:pk>/delete/", views.admin_blog_delete, name="admin_blog_delete"),
     path("admin-panel/notifications/", views.admin_announcements, name="admin_announcements"),
     path("admin-panel/settings/", views.admin_settings, name="admin_settings"),
+    path("admin-panel/seed-demo/", views.admin_seed_demo, name="admin_seed_demo"),
 ]
